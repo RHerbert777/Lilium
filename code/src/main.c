@@ -30,8 +30,6 @@ int main(){
         //Função retorna ok quando o pacote chegou completo.
         mavlink_parse_char();
         
-
-
     }
     return 0;
 }
