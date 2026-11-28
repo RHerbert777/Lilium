@@ -15,7 +15,7 @@ void processar_dados_mavlink(uint8_t byte){
     static mavlink_status_t status;
 
 }
-
+  
 
 int main(){
     
