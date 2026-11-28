@@ -1,8 +1,5 @@
-#include <stdbool.h>
-#include <stdint.h>
+#include <inc/common.h>
 #include <power.h>
-#include <unistd.h>
-
 static const servo_config_t servos[SERVO_QTD] = {
     [SERVO_AILERON_ESQ] = {
         .canal_pwm    = PWM_CANAL_SERVO_1,
@@ -43,9 +40,9 @@ static erro_t pwm_write_duty(servo_id_t id, uint32_t duty_ns) {
     char buf[16];
     int len = snprintf(buf, sizeof(buf), "%u", duty_ns);
 
-    if (pwrite(pwm_fds[id], buf, len, 0) != len) {
-        return ERRO_FAIL;
-    }
+    //if (pwrite(pwm_fds[id], buf, len, 0) != len) {
+    //    return ERRO_FAIL;
+    //}
     return ERRO_OK;
 }
 
@@ -65,10 +62,10 @@ erro_t SERVO_SET_POSICAO(servo_id_t id, float comando){
 
     int32_t half_range = (cfg->pulso_max - cfg->pulso_min) / 2;
     int32_t duty_ns    = (cfg->pulso_center + cfg->trim_ns) + (int32_t)(comando * half_range);
-    //continuar
-
+    
     if (duty_ns < cfg->pulso_min) duty_ns = cfg->pulso_min;
     if (duty_ns > cfg->pulso_max) duty_ns = cfg->pulso_max;
     
+    //continuar
     
 }

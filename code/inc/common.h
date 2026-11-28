@@ -5,6 +5,12 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <stdbool.h>
 
+typedef enum {
+    ERRO_OK = 0,
+    ERRO_FAIL = -1,
+    ERRO_PARAMETRO_INVALIDO = -2
+} erro_t;
 
 #endif

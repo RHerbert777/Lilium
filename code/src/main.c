@@ -3,19 +3,13 @@
 // se a verificação encontrar diferença entre o antigo e o novo toma a decisão
 //
 
-#include "common.h"
 #include "common/mavlink.h"
 #include <power.h>
 
-uint16_t canais[4] = {};
-
-void processar_dados_mavlink(uint8_t byte){
-    // Processar a mensagem MAVLink recebida
-    static mavlink_message_t msg;
-    static mavlink_status_t status;
+//Função de inicialização e configuração inicial
+void INIT_VANT(){
 
 }
-  
 
 int main(){
     
@@ -27,8 +21,7 @@ int main(){
     void checklist();
 
     while (1){
-        //Função retorna ok quando o pacote chegou completo.
-        mavlink_parse_char();
+
         
     }
     return 0;

@@ -4,11 +4,7 @@
 /*
     Definição da camada de abstração pid motores e servos
 */ 
-typedef enum {
-    ERRO_OK = 0,
-    ERRO_FAIL = -1,
-    ERRO_PARAMETRO_INVALIDO = -2
-} erro_t;
+#include <inc/common.h>
 
 typedef enum {
     SERVO_AILERON_ESQ = 0,
