@@ -3,11 +3,8 @@
 // se a verificação encontrar diferença entre o antigo e o novo toma a decisão
 //
 
-#include <stdio.h>
-#include <stdint.h>
-#include <stdlib.h>
+#include "common.h"
 #include "common/mavlink.h"
-
 #include <power.h>
 
 uint16_t canais[4] = {};
