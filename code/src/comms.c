@@ -1,10 +1,14 @@
 #include <comms.h>
 
+#define TIMEOUT_SINAL_MS 1500
+
+//Descritor de arquivo
 static int uart_fd = -1;
+
+//camada de transporte/ recepção
 static mavlink_message_t status;
 static mavlink_message_t msg;
 int chan = MAVLINK_COMM_0;
-
 
 erro_t COMMS_UPDATE(rc_comando_t *cmd_out){
     uint8_t buf[256];
@@ -23,7 +27,9 @@ erro_t COMMS_UPDATE(rc_comando_t *cmd_out){
                 case MAVLINK_MSG_ID_MANUAL_CONTROL:
                     // Decodifica roll, pitch, yaw, throttle para cmd_out
                     break;
-                //case MAVLINK_MSG_ID
+                case MAVLINK_MSG_ID_PARAM_SET:
+                    //permite alterar KP KI E KD do pid pelo Qgroundcontrol
+                break;
             }
         }
     }
@@ -31,25 +37,25 @@ erro_t COMMS_UPDATE(rc_comando_t *cmd_out){
 }
 
 //*Tirado de IA verificar
-erro_t COMMS_SEND_ALERTA(uint8_t severidade, const char *texto) {
-    mavlink_message_t msg;
-    uint8_t buf[MAVLINK_MAX_PACKET_LEN];
-
-    mavlink_msg_statustext_pack(
-        1,                      // ID do sistema (seu avião)
-        MAV_COMP_ID_AUTOPILOT1, // ID do componente (piloto automático)
-        &msg,                   // Struct onde a mensagem será montada
-        severidade,             // Nível (ex: MAV_SEVERITY_CRITICAL)
-        texto,                  // Frase que o QGC vai falar (máx. 50 caracteres)
-        0,                      // id (0 = mensagem simples, sem divisão)
-        0                       // chunk_seq (0 = primeiro e único pedaço)
-    );
-
-    uint16_t len = mavlink_msg_to_send_buffer(buf, &msg);
-
-    if (write(uart_fd, buf, len) != len) {
-        return ERRO_FAIL;
-    }
-
-    return ERRO_OK;
-}
+// erro_t COMMS_SEND_ALERTA(uint8_t severidade, const char *texto) {
+//     mavlink_message_t msg;
+//     uint8_t buf[MAVLINK_MAX_PACKET_LEN];
+// 
+//     mavlink_msg_statustext_pack(
+//         1,                      // ID do sistema (seu avião)
+//         MAV_COMP_ID_AUTOPILOT1, // ID do componente (piloto automático)
+//         &msg,                   // Struct onde a mensagem será montada
+//         severidade,             // Nível (ex: MAV_SEVERITY_CRITICAL)
+//         texto,                  // Frase que o QGC vai falar (máx. 50 caracteres)
+//         0,                      // id (0 = mensagem simples, sem divisão)
+//         0                       // chunk_seq (0 = primeiro e único pedaço)
+//     );
+// 
+//     uint16_t len = mavlink_msg_to_send_buffer(buf, &msg);
+// 
+//     if (write(uart_fd, buf, len) != len) {
+//         return ERRO_FAIL;
+//     }
+// 
+//     return ERRO_OK;
+// }
