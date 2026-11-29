@@ -10,18 +10,17 @@
 void INIT_VANT(){
 
 }
-
+rc_comando_t rc = {0};
 int main(){
     
-    int file;
-    //Variaveis de verificação
-    uint8_t power_verf = 0;
-
-    printf("Iniciando cheklist\n");
-    void checklist();
-
     while (1){
-
+        COMMS_UPDATE(&rc);
+        
+        if (COMMS_IS_SIGNAL_LOST()) {
+            RETURN_HOME(); //sinal se perdeu retornar para casa
+        }else{
+            //VOO Normal - continua pid
+        }
         
     }
     return 0;

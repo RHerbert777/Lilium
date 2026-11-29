@@ -20,6 +20,12 @@ erro_t COMMS_INIT(const char *uart_path, uint32_t baudrate);
 // Lê bytes disponíveis da UART, passa no parser do MAVLink e atualiza os comandos
 erro_t COMMS_UPDATE(rc_comando_t *cmd_out);
 
+//Alimenta o watchdog do HEADBEAT
+static void COMMS_FEED_WATCHDOG(void);
+
+//Verifica se o headbeat não estrapolou os 1,5s
+bool COMMS_IS_SIGNAL_LOST(void);
+
 // Empacota e envia telemetria (ex: Heartbeat, temperaturas, atitude)
 erro_t COMMS_SEND_HEARTBEAT(void);
 erro_t COMMS_SEND_ATTITUDE(float roll, float pitch, float yaw);

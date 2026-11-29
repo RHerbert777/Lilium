@@ -2,6 +2,8 @@
 
 #define TIMEOUT_SINAL_MS 1500
 
+static uint64_t ultimo_pacote_ms = 0;
+
 //Descritor de arquivo
 static int uart_fd = -1;
 
@@ -9,6 +11,17 @@ static int uart_fd = -1;
 static mavlink_message_t status;
 static mavlink_message_t msg;
 int chan = MAVLINK_COMM_0;
+
+static void COMMS_FEED_WATCHDOG(void){
+    ultimo_pacote_ms = TIME_NOW_MS();
+}
+
+bool COMMS_IS_SIGNAL_LOST(void) {
+    if (ultimo_pacote_ms == 0) {
+        return true;
+    }
+    return (TIMER_NOW_MS() - ultimo_pacote_ms) > TIMEOUT_SINAL_MS;
+}
 
 erro_t COMMS_UPDATE(rc_comando_t *cmd_out){
     uint8_t buf[256];
@@ -22,12 +35,14 @@ erro_t COMMS_UPDATE(rc_comando_t *cmd_out){
         if (mavlink_parse_char(MAVLINK_COMM_0, buf[i], &msg, &status)) {
             switch (msg.msgid) {
                 case MAVLINK_MSG_ID_HEARTBEAT:
-                    // Atualiza o timestamp do failsafe (ultimo_pacote_ms)
+                    COMMS_FEED_WATCHDOG();
                     break;
-                case MAVLINK_MSG_ID_MANUAL_CONTROL:
-                    // Decodifica roll, pitch, yaw, throttle para cmd_out
+                case MAVLINK_MSG_ID_MANUAL_CONTROL:// Decodifica roll, pitch, yaw, throttle para cmd_out
+                    COMMS_FEED_WATCHDOG();
+                    
                     break;
                 case MAVLINK_MSG_ID_PARAM_SET:
+                    COMMS_FEED_WATCHDOG();
                     //permite alterar KP KI E KD do pid pelo Qgroundcontrol
                 break;
             }
