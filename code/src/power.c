@@ -54,11 +54,11 @@ erro_t SERVO_SET_POSICAO(servo_id_t id, float comando){
     //Aponta direção servo 
     const servo_config_t *cfg = &servos[id];
 
-    //Trava evitar overflow
+    //Trava evitar overflow pid
     if (comando < -1.0) comando = -1.0;
     if (comando >  1.0) comando =  1.0;
     
-    //inversão
+    //inversão se tiver variavel de inversão
     if (cfg->inverter == true) comando = -comando;
 
     int32_t half_range = (cfg->pulso_max - cfg->pulso_min) / 2;
