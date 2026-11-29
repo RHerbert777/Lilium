@@ -3,7 +3,7 @@
 // se a verificação encontrar diferença entre o antigo e o novo toma a decisão
 //
 
-#include "common/mavlink.h"
+#include "c_library_v2/common/mavlink.h"
 #include <power.h>
 
 //Função de inicialização e configuração inicial

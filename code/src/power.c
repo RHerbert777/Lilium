@@ -1,5 +1,5 @@
-#include <inc/common.h>
-#include <power.h>
+#include <code/inc/common.h>
+#include <code/inc/power.h>
 static const servo_config_t servos[SERVO_QTD] = {
     [SERVO_AILERON_ESQ] = {
         .canal_pwm    = PWM_CANAL_SERVO_1,
@@ -36,6 +36,7 @@ static const servo_config_t servos[SERVO_QTD] = {
 };
 
 //escreve no arquivo aberto o duty_cycle
+//!ignorar 
 static erro_t pwm_write_duty(servo_id_t id, uint32_t duty_ns) {
     char buf[16];
     int len = snprintf(buf, sizeof(buf), "%u", duty_ns);
@@ -66,6 +67,6 @@ erro_t SERVO_SET_POSICAO(servo_id_t id, float comando){
     if (duty_ns < cfg->pulso_min) duty_ns = cfg->pulso_min;
     if (duty_ns > cfg->pulso_max) duty_ns = cfg->pulso_max;
     
-    //continuar
+    //continuar em escrever arquivo
     
 }

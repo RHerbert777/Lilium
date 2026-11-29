@@ -23,12 +23,13 @@ typedef struct {
     bool     inverter;
 } servo_config_t;
 
-/* Definições de canais PWM */
+/* Definições de canais gerais */
 #define PWM_CANAL_MOTOR   0
-#define PWM_CANAL_SERVO_1 1
-#define PWM_CANAL_SERVO_2 2
-#define PWM_CANAL_SERVO_3 3
-#define PWM_CANAL_SERVO_4 4
+#define PWM_CANAL_SERVO_1 1 //Aerelon Esquerdo 
+#define PWM_CANAL_SERVO_2 2 //Aerelon Direito 
+#define PWM_CANAL_SERVO_3 3 //Vtail   Esquerdo
+#define PWM_CANAL_SERVO_4 4 //Vtail   Direito
+
 
 /* Definição taxa padrão de frequencia: 20ms (50hz)*/
 #define PERIOD            20000000

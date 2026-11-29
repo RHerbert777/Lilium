@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <stdbool.h>
+#include "c_library_v2/common/mavlink.h"
 
 typedef enum {
     ERRO_OK = 0,
