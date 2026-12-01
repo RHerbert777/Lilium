@@ -12,6 +12,7 @@
 //Outras bibliotecas
 #include <timer.h>
 #include <comms.h>
+#include <power.h>
 #include "c_library_v2/common/mavlink.h"
 
 typedef enum {

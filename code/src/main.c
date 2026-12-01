@@ -11,6 +11,7 @@ void INIT_VANT(){
 
 }
 rc_comando_t rc = {0};
+
 int main(){
     
     while (1){

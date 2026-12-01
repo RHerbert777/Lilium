@@ -12,9 +12,12 @@ static mavlink_message_t status;
 static mavlink_message_t msg;
 int chan = MAVLINK_COMM_0;
 
+//* Recepção de mensagens †
+
 static void COMMS_FEED_WATCHDOG(void){
     ultimo_pacote_ms = TIME_NOW_MS();
 }
+
 
 bool COMMS_IS_SIGNAL_LOST(void) {
     if (ultimo_pacote_ms == 0) {
@@ -39,11 +42,20 @@ erro_t COMMS_UPDATE(rc_comando_t *cmd_out){
                     break;
                 case MAVLINK_MSG_ID_MANUAL_CONTROL:// Decodifica roll, pitch, yaw, throttle para cmd_out
                     COMMS_FEED_WATCHDOG();
-                    
-                    break;
+
+                    mavlink_manual_control_t manual;
+                    mavlink_msg_manual_control_decode(&msg, &manual);
+
+                    // Converte a faixa do MAVLink (-1000 a 1000) para a sua faixa (-1.0 a 1.0)
+                    cmd_out->pitch    = manual.x / 1000.0f;
+                    cmd_out->roll     = manual.y / 1000.0f;
+                    cmd_out->throttle = manual.z / 1000.0f;
+                    cmd_out->yaw      = manual.r / 1000.0f;
+
+                break;
                 case MAVLINK_MSG_ID_PARAM_SET:
                     COMMS_FEED_WATCHDOG();
-                    //permite alterar KP KI E KD do pid pelo Qgroundcontrol
+                    //Permite alterar KP KI E KD do pid pelo Qgroundcontrol
                 break;
             }
         }
@@ -51,15 +63,43 @@ erro_t COMMS_UPDATE(rc_comando_t *cmd_out){
     return ERRO_OK;
 }
 
+erro_t COMMS_SEND_HEARTBEAT(uint8_t system_status){
+    if (uart_fd < 0) {
+        return ERRO_FAIL;
+    }
+
+    mavlink_message_t msg;
+    uint8_t buf[MAVLINK_MAX_PACKET_LEN];
+
+    mavlink_msg_heartbeat_pack(
+        MICHAUXII_SYSTEM_ID,                // system_id (ID do avião) de 1 a 244
+        MAV_COMP_ID_AUTOPILOT1,             // component_id (piloto automático) / Placa quem dita a regra
+        &msg,                               // Struct de destino
+        MAV_TYPE_FIXED_WING,                // Tipo de aeronave (asa fixa)
+        MAV_AUTOPILOT_GENERIC,              // Tipo de firmware (próprio/genérico)
+        MAV_MODE_FLAG_MANUAL_INPUT_ENABLED, // Modo base (aceita controle manual)
+        0,                                  // Modo customizado (não usado ainda)
+        system_status                       // Estado de saúde (MAV_STATE_*)
+    );
+    
+    uint16_t len = mavlink_msg_to_send_buffer(buf, &msg);
+    
+    if (write(uart_fd, buf, len) != len) {
+        return ERRO_FAIL;
+    }
+    
+    return ERRO_OK;
+}
+
 //*Tirado de IA verificar
 // erro_t COMMS_SEND_ALERTA(uint8_t severidade, const char *texto) {
-//     mavlink_message_t msg;
+    //     mavlink_message_t msg;
 //     uint8_t buf[MAVLINK_MAX_PACKET_LEN];
 // 
 //     mavlink_msg_statustext_pack(
-//         1,                      // ID do sistema (seu avião)
-//         MAV_COMP_ID_AUTOPILOT1, // ID do componente (piloto automático)
-//         &msg,                   // Struct onde a mensagem será montada
+    //         1,                      // ID do sistema (seu avião)
+    //         MAV_COMP_ID_AUTOPILOT1, // ID do componente (piloto automático)
+    //         &msg,                   // Struct onde a mensagem será montada
 //         severidade,             // Nível (ex: MAV_SEVERITY_CRITICAL)
 //         texto,                  // Frase que o QGC vai falar (máx. 50 caracteres)
 //         0,                      // id (0 = mensagem simples, sem divisão)
