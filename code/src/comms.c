@@ -12,12 +12,48 @@ static mavlink_message_t status;
 static mavlink_message_t msg;
 int chan = MAVLINK_COMM_0;
 
+//* Inicialização
+
+erro_t COMMS_INIT(const char *porta, uint32_t baudrate){
+    //Abre o aquivo
+    uart_fd = open(porta, O_RDWR | O_NOCTTY | O_NONBLOCK);
+    
+    if (uart_fd < 0) {
+        return ERRO_FAIL;
+    }
+    //Salva o estado tty 
+    struct termios tty;
+    if (tcgetattr(uart_fd, &tty) != 0) {
+        close(uart_fd);
+        uart_fd = -1;
+        return ERRO_FAIL;
+    }
+
+    //Ajuste da uart, desligamento modo texto etc
+    cfmakeraw(&tty);
+
+    cfsetispeed(&tty, baudrate);
+    cfsetospeed(&tty, baudrate);
+
+    tty.c_cflag &= ~CSTOPB;
+    tty.c_cflag &= ~CRTSCTS;
+    tty.c_cflag |= (CLOCAL | CREAD);
+
+    if (tcsetattr(uart_fd, TCSANOW, &tty) != 0) {
+        close(uart_fd);
+        uart_fd = -1;
+        return ERRO_FAIL;
+    }
+
+    tcflush(uart_fd, TCIOFLUSH);
+    return ERRO_OK;
+}
+
 //* Recepção de mensagens †
 
 static void COMMS_FEED_WATCHDOG(void){
     ultimo_pacote_ms = TIME_NOW_MS();
 }
-
 
 bool COMMS_IS_SIGNAL_LOST(void) {
     if (ultimo_pacote_ms == 0) {
@@ -62,6 +98,8 @@ erro_t COMMS_UPDATE(rc_comando_t *cmd_out){
     }
     return ERRO_OK;
 }
+
+//* Transmição de mensagens *
 
 erro_t COMMS_SEND_HEARTBEAT(uint8_t system_status){
     if (uart_fd < 0) {

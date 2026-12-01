@@ -17,7 +17,7 @@ typedef struct{
 } rc_comando_t;
 
 // Abre a UART (/dev/tty...) e configura baudrate
-erro_t COMMS_INIT(const char *uart_path, uint32_t baudrate);
+erro_t COMMS_INIT(const char *porta, uint32_t baudrate);
 
 // Lê bytes disponíveis da UART, passa no parser do MAVLink e retorna a cmd_out as alteraçoes
 erro_t COMMS_UPDATE(rc_comando_t *cmd_out);

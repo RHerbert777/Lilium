@@ -5,15 +5,20 @@
 
 #include "c_library_v2/common/mavlink.h"
 #include <power.h>
+#include <code/inc/common.h>
+
+#define UART_PORTA    "/dev/ttyS1"
+#define UART_BAUDRATE B115200
 
 //Função de inicialização e configuração inicial
-void INIT_VANT(){
 
-}
+
 rc_comando_t rc = {0};
 
 int main(){
     
+    COMMS_INIT(UART_PORTA, UART_BAUDRATE);
+
     while (1){
         COMMS_UPDATE(&rc);
         
