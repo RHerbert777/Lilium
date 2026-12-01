@@ -13,7 +13,7 @@ typedef struct{
     float roll;     // -1.0 a 1.0
     float pitch;    // -1.0 a 1.0
     float yaw;      // -1.0 a 1.0
-    float throttle; // 0.0 a 100.0 conferir se é 0 a 100 ou 0 a 1
+    float throttle; // 0.0 (desligado) a 1.0 (máximo)
 } rc_comando_t;
 
 // Abre a UART (/dev/tty...) e configura baudrate

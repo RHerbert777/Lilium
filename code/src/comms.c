@@ -8,7 +8,7 @@ static uint64_t ultimo_pacote_ms = 0;
 static int uart_fd = -1;
 
 //camada de transporte/ recepção
-static mavlink_message_t status;
+static mavlink_status_t status;
 static mavlink_message_t msg;
 int chan = MAVLINK_COMM_0;
 
@@ -59,7 +59,7 @@ bool COMMS_IS_SIGNAL_LOST(void) {
     if (ultimo_pacote_ms == 0) {
         return true;
     }
-    return (TIMER_NOW_MS() - ultimo_pacote_ms) > TIMEOUT_SINAL_MS;
+    return (TIME_NOW_MS() - ultimo_pacote_ms) > TIMEOUT_SINAL_MS;
 }
 
 erro_t COMMS_UPDATE(rc_comando_t *cmd_out){
